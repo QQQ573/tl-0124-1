@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: #d4a85355;
+  color: inherit;
+}
+
+.mindmap-node foreignObject {
+  overflow: visible;
+}
+
+.mindmap-node textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-draw-line {
+  stroke-dasharray: 1000;
+  animation: drawLine 0.35s ease-out forwards;
+}
+
+.bezier-edge path {
+  pointer-events: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #e8dfcb;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4a85399;
+  border-radius: 8px;
+  border: 2px solid #e8dfcb;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4a853;
+}
+
+@media (min-width: 1920px) {
+  html {
+    font-size: 16.5px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .screen-warning {
+    display: flex !important;
+  }
+}
