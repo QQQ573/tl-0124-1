@@ -35,6 +35,9 @@ export const MindMapNode: Component<MindMapNodeProps> = (props) => {
   const w = () => props.node.width ?? 200;
   const h = () => props.node.height ?? 60;
 
+  const isFocused = () => state.focusedNodeId === props.node.id;
+  const isPulsing = () => state.pulsingNodeIds.has(props.node.id);
+
   const diffStroke = () => (props.diffStyle ? DIFF_STROKE[props.diffStyle] : null);
 
   const handleMouseDown = (e: MouseEvent) => {
@@ -179,11 +182,11 @@ export const MindMapNode: Component<MindMapNodeProps> = (props) => {
       <defs>
         <filter id={`shadow-${props.node.id}`} x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow
-            dx={props.isSelected ? '0' : '2'}
-            dy={props.isSelected ? '0' : '4'}
-            stdDeviation={props.isSelected ? '8' : '5'}
-            flood-color={meta().stroke}
-            flood-opacity={props.isSelected ? '0.6' : '0.35'}
+            dx={isFocused() ? '0' : props.isSelected ? '0' : '2'}
+            dy={isFocused() ? '0' : props.isSelected ? '0' : '4'}
+            stdDeviation={isFocused() ? '12' : props.isSelected ? '8' : '5'}
+            flood-color={isFocused() ? '#d4a853' : meta().stroke}
+            flood-opacity={isFocused() ? '0.8' : props.isSelected ? '0.6' : '0.35'}
           />
         </filter>
       </defs>
@@ -196,15 +199,36 @@ export const MindMapNode: Component<MindMapNodeProps> = (props) => {
         width={w()}
         height={h()}
         fill={meta().fill}
-        stroke={diffStroke()?.color ?? (props.isSelected ? '#ffffff' : meta().stroke)}
-        stroke-width={diffStroke()?.width ?? (props.isSelected ? 4 : 2.5)}
-        stroke-dasharray={diffStroke()?.dash}
+        stroke={
+          diffStroke()?.color ??
+          isPulsing()
+            ? '#fbbf24'
+            : isFocused()
+              ? '#ffffff'
+              : props.isSelected
+                ? '#ffffff'
+                : meta().stroke
+        }
+        stroke-width={
+          diffStroke()?.width ??
+          isPulsing()
+            ? 6
+            : isFocused()
+              ? 5
+              : props.isSelected
+                ? 4
+                : 2.5
+        }
+        stroke-dasharray={isPulsing() ? '6 3' : diffStroke()?.dash}
         filter={`url(#shadow-${props.node.id})`}
         style={{
           'transform-origin': `${w() / 2}px ${h() / 2}px`,
-          transform: isDragging() ? 'scale(1.03)' : props.isSelected ? 'scale(1.02)' : 'scale(1)',
-          transition: 'transform 0.15s ease-out',
+          transform: `scale(${
+            isDragging() ? 1.03 : isFocused() ? 1.08 : props.isSelected ? 1.02 : 1
+          })`,
+          transition: 'transform 0.18s ease-out, stroke 0.2s ease-out',
         }}
+        class={isPulsing() ? 'node-pulse-animation' : ''}
       />
 
       {props.node.type === 'center' && (

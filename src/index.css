@@ -49,6 +49,21 @@ body {
   animation: drawLine 0.35s ease-out forwards;
 }
 
+@keyframes nodePulse {
+  0%, 100% {
+    stroke-opacity: 1;
+    filter: drop-shadow(0 0 4px #fbbf24);
+  }
+  50% {
+    stroke-opacity: 0.3;
+    filter: drop-shadow(0 0 16px #fbbf24);
+  }
+}
+
+.node-pulse-animation {
+  animation: nodePulse 0.8s ease-in-out infinite;
+}
+
 .bezier-edge path {
   pointer-events: none;
 }

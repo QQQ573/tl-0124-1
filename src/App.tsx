@@ -4,7 +4,7 @@ import { MindMapCanvas } from './components/MindMapCanvas';
 import { NodeContextMenu } from './components/NodeContextMenu';
 import { ValidationModal } from './components/ValidationModal';
 import { VersionCompare } from './components/VersionCompare';
-import { QuickTips } from './components/QuickTips';
+import { KeywordCoveragePanel } from './components/KeywordCoveragePanel';
 import { useMindMapStore, initStore } from './store/mindmapStore';
 import { Loader2, Monitor } from 'lucide-solid';
 
@@ -45,7 +45,7 @@ const App: Component = () => {
           <div id="main-canvas" class="w-full h-full">
             <MindMapCanvas canvasId="main-canvas" />
           </div>
-          <QuickTips />
+          <KeywordCoveragePanel />
         </Show>
 
         <Show when={!loading() && state.viewMode === 'compare'}>

@@ -1,6 +1,6 @@
 import { MindMapNode, ValidationResult } from '@/types/schema';
 
-function extractChars(text: string): Set<string> {
+export function extractChars(text: string): Set<string> {
   const clean = text
     .replace(/[\s，。！？、；：""''（）【】《》…—\-—.,!?;:"'()<>\[\]]/g, '')
     .toLowerCase();

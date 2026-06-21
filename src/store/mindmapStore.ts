@@ -32,6 +32,8 @@ const initialState: MindMapState = {
   compareState: null,
   canvasZoom: 1,
   canvasPan: { x: 0, y: 0 },
+  focusedNodeId: null,
+  pulsingNodeIds: new Set(),
 };
 
 const undoStack = new UndoStack();
@@ -141,6 +143,8 @@ export async function createNewMindMap(title: string) {
     overrideDialog: null,
     viewMode: 'edit',
     compareState: null,
+    focusedNodeId: null,
+    pulsingNodeIds: new Set(),
   });
   undoStack.reset(snapshotFromState(mindmap, [centerNode], []));
   await saveMindmapFull(mindmap, [centerNode], []);
@@ -149,6 +153,47 @@ export async function createNewMindMap(title: string) {
 export function selectNode(nodeId: string | null) {
   setState('selectedNodeId', nodeId);
   setState('contextMenu', null);
+  setState('focusedNodeId', null);
+}
+
+export function focusNode(nodeId: string | null) {
+  setState('focusedNodeId', nodeId);
+  if (nodeId) {
+    const node = state.nodes.find((n) => n.id === nodeId);
+    if (node) {
+      const w = node.width ?? 200;
+      const h = node.height ?? 60;
+      const targetX = -(node.x + w / 2) * state.canvasZoom + window.innerWidth / 2;
+      const targetY = -(node.y + h / 2) * state.canvasZoom + window.innerHeight / 2;
+      setCanvasPan(targetX, targetY);
+    }
+  }
+}
+
+const pulseTimers = new Map<string, number>();
+
+export function startPulseNode(nodeId: string, durationMs = 2000) {
+  setState('pulsingNodeIds', (prev) => {
+    const next = new Set(prev);
+    next.add(nodeId);
+    return next;
+  });
+
+  if (pulseTimers.has(nodeId)) {
+    window.clearTimeout(pulseTimers.get(nodeId)!);
+  }
+
+  pulseTimers.set(
+    nodeId,
+    window.setTimeout(() => {
+      setState('pulsingNodeIds', (prev) => {
+        const next = new Set(prev);
+        next.delete(nodeId);
+        return next;
+      });
+      pulseTimers.delete(nodeId);
+    }, durationMs),
+  );
 }
 
 export function showContextMenu(nodeId: string | null, x: number, y: number) {

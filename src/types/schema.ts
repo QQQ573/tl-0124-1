@@ -63,6 +63,8 @@ export interface MindMapState {
   } | null;
   canvasZoom: number;
   canvasPan: { x: number; y: number };
+  focusedNodeId: string | null;
+  pulsingNodeIds: Set<string>;
 }
 
 export interface ValidationResult {
@@ -112,3 +114,48 @@ export const OVERRIDE_PASSWORD = 'OVERRIDE';
 
 export const MAX_UNDO_STACK = 20;
 export const NODE_WARNING_THRESHOLD = 80;
+
+export type CoverageLevel = 'empty' | 'partial' | 'full';
+
+export interface KeywordCoverage {
+  nodeId: string;
+  keywordText: string;
+  subtreeEvidenceCount: number;
+  matchedEvidenceCount: number;
+  coverageLevel: CoverageLevel;
+  matchedEvidenceIds: string[];
+}
+
+export interface CoverageSummary {
+  totalKeywords: number;
+  coveredKeywords: number;
+  totalEvidence: number;
+  orphanEvidence: number;
+  keywordCoverageList: KeywordCoverage[];
+}
+
+export const COVERAGE_LEVEL_META: Record<CoverageLevel, {
+  label: string;
+  color: string;
+  bgColor: string;
+  description: string;
+}> = {
+  empty: {
+    label: '待补充',
+    color: '#dc2626',
+    bgColor: '#fee2e2',
+    description: '子树内无论据，需要补充支撑材料',
+  },
+  partial: {
+    label: '可能偏题',
+    color: '#ea580c',
+    bgColor: '#ffedd5',
+    description: '有论据但与该立意零交集，可能读偏材料',
+  },
+  full: {
+    label: '已支撑',
+    color: '#16a34a',
+    bgColor: '#dcfce7',
+    description: '论据与立意有字符交集，紧扣立意展开',
+  },
+};
